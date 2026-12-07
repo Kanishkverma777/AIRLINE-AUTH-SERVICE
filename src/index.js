@@ -5,6 +5,9 @@ const apiRoutes = require('./routes');
 
 const app = express();
 
+app.use(express.json());  // middleware to parse JSON request bodies
+app.use(express.urlencoded({ extended: true }));  // middleware to parse URL-encoded request bodies
+
 //routes          
 app.use('/api', apiRoutes); 
 
