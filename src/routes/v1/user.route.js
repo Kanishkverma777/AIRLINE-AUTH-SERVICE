@@ -4,12 +4,21 @@ const { UserController } = require('../../controllers');
 // const { CityMiddleware } = require('../../middleware')
 
 /**
- * api : /api/v1/signup
+ * api : /api/v1/users/signup
  * method : POST
  * access : PUBLIC
  * description : create a new user
  */
 
-router.post('/',UserController.createUser);
+router.post('/signup',UserController.createUser);
+
+/**
+ * api : /api/v1/users/signin
+ * method : POST
+ * access : PUBLIC
+ * description : sign in a user
+ */
+
+router.post('/signin',UserController.signIn);
 
 module.exports = router;

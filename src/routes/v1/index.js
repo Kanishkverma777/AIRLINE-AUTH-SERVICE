@@ -7,6 +7,6 @@ const router = express.Router();
 router.get('/info', infoController.info);
 
 // for user signup
-router.use('/signup', UserRoute)
+router.use('/users', UserRoute)
 
 module.exports = router;

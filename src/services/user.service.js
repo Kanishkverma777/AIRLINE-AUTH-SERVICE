@@ -1,8 +1,10 @@
 const { UserRepository } = require('../repositories');
 const AppError = require('../utils/errors/app.error');
 const { StatusCodes } = require('http-status-codes');
+const { Auth } = require('../utils/common');
 
 const userRepo = new UserRepository();
+const bcrypt = require('bcrypt');
 
 // To create a new user object in the database
 
@@ -28,6 +30,36 @@ async function createUser(data) {
     }
 }
 
+// to sign in a user with the help of email and password
+
+async function signIn(data) {
+
+    try {
+        const user = await userRepo.getUserByEmail(data.email);
+
+        if (!user) {
+            throw new AppError('No user found with the given email', StatusCodes.NOT_FOUND);
+        }
+
+        const passwordMatch = await Auth.checkPassword(data.password, user.password);
+        if (!passwordMatch) {
+            throw new AppError('Invalid password', StatusCodes.UNAUTHORIZED);
+        }
+
+        const token = await Auth.createToken({ id: user.id, email: user.email });
+        return token;
+
+    } catch (error) {
+
+        if (error instanceof AppError) {
+            throw error;
+        }
+        throw new AppError('Cannot signIn the user due to an error', StatusCodes.INTERNAL_SERVER_ERROR);
+    }
+}
+
+
 module.exports = {
-    createUser
+    createUser,
+    signIn
 }

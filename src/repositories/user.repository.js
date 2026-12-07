@@ -7,6 +7,16 @@ class UserRepository extends CrudRepository {
         super(User);
     }
 
+    async getUserByEmail(email) {
+        const response = await User.findOne({
+            where: {
+                email: email
+            }
+        });
+
+        return response;
+    }
+
 }
 
 module.exports = UserRepository ;
