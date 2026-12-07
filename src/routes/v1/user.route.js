@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { UserController } = require('../../controllers');
-// const { CityMiddleware } = require('../../middleware')
+const { AuthMiddleware } = require('../../middleware')
 
 /**
  * api : /api/v1/users/signup
@@ -10,7 +10,7 @@ const { UserController } = require('../../controllers');
  * description : create a new user
  */
 
-router.post('/signup',UserController.createUser);
+router.post('/signup',AuthMiddleware.validateSignupRequest,UserController.createUser);
 
 /**
  * api : /api/v1/users/signin
@@ -19,6 +19,6 @@ router.post('/signup',UserController.createUser);
  * description : sign in a user
  */
 
-router.post('/signin',UserController.signIn);
+router.post('/signin',AuthMiddleware.validateSigninRequest,UserController.signIn);
 
 module.exports = router;
