@@ -2,6 +2,11 @@
 const {
   Model
 } = require('sequelize');
+
+
+const bcrypt = require('bcrypt');
+const { serverConfig } = require('../config');
+
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
     /**
@@ -43,5 +48,15 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     modelName: 'User',
   });
+
+  // encrypt the password before saving the user to the database using bcrypt and hook provided by sequelize
+
+  User.beforeCreate( function encrypt(user) {
+  
+    const encryptedPassword = bcrypt.hashSync(user.password, +serverConfig.SALT_ROUNDS);
+    user.password = encryptedPassword;
+   
+  });
+
   return User;
 };
