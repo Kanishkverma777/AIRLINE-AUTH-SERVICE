@@ -83,6 +83,9 @@ async function isAutenticated(token) {
        if(error.name == 'JsonWebTokenError') {
             throw new AppError('Invalid JWT token', StatusCodes.UNAUTHORIZED);
         }
+        if(error.name == 'TokenExpiredError') {
+            throw new AppError('JWT token has expired', StatusCodes.UNAUTHORIZED);
+        }
         throw new AppError('Cannot verify the user due to an error', StatusCodes.INTERNAL_SERVER_ERROR);
     }
 
