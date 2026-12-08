@@ -1,6 +1,7 @@
 const { StatusCodes } = require('http-status-codes');
 const { errorResponse } = require('../utils/common'); 
 const AppError = require('../utils/errors/app.error');
+const UserService = require('../services/user.service');
 
 // for signup request validation
 function validateSignupRequest(req, res, next) {
@@ -54,7 +55,28 @@ function validateSigninRequest(req, res, next) {
     next();
 }
 
+// for protecting apis with authentication
+async function checkAuth(req, res, next) {
+
+    try {
+
+        const response = await UserService.isAutenticated(req.headers['x-access-token']);
+        if(response) {
+            req.user = response;
+            next();
+        }
+
+    }catch(error) {
+
+        return res
+                .status(error.statusCode)
+                .json(error);
+
+    }
+}
+
 module.exports = {
     validateSignupRequest,
-    validateSigninRequest
+    validateSigninRequest,
+    checkAuth
 }

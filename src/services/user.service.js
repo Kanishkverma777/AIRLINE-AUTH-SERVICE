@@ -58,8 +58,39 @@ async function signIn(data) {
     }
 }
 
+// verifying the jwt token for the user
+
+async function isAutenticated(token) {
+
+    try{
+
+        if(!token) {
+            throw new AppError('Missing JWT token', StatusCodes.BAD_REQUEST);
+        }
+        const response = await Auth.verifyToken(token);
+
+        const user = await userRepo.get(response.id);
+        if(!user) {
+            throw new AppError('User is not found', StatusCodes.NOT_FOUND);
+        }
+        return user.id;
+
+    }catch(error){
+
+        if (error instanceof AppError) {
+            throw error;
+        }
+       if(error.name == 'JsonWebTokenError') {
+            throw new AppError('Invalid JWT token', StatusCodes.UNAUTHORIZED);
+        }
+        throw new AppError('Cannot verify the user due to an error', StatusCodes.INTERNAL_SERVER_ERROR);
+    }
+
+} 
+
 
 module.exports = {
     createUser,
-    signIn
+    signIn,
+    isAutenticated
 }

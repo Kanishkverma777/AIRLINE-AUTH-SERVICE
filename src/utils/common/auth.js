@@ -27,7 +27,18 @@ function createToken(input) {
     }
 }
 
+// verifying the jwt token for the user
+function verifyToken(token) {
+    try {
+        return jwt.verify(token, serverConfig.JWT_SECRET);
+    } catch (error) {
+        console.error('Error verifying token:', error);
+        throw error;
+    }
+}
+
 module.exports = {
     checkPassword,
-    createToken
+    createToken,
+    verifyToken
 }
