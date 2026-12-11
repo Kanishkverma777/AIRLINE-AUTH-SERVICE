@@ -20,8 +20,10 @@ module.exports = (sequelize, DataTypes) => {
       this.belongsToMany(models.User , {
         through: models.User_Role,
         as: 'users',
+        foreignKey: 'roleId',
+        otherKey: 'userId',
       });
-      
+
     }
   };
   Role.init({

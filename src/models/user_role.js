@@ -32,7 +32,7 @@ module.exports = (sequelize, DataTypes) => {
         key: 'id'
       }
     }
-    
+
   }, {
     sequelize,
     modelName: 'User_Role',

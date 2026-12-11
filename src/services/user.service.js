@@ -1,10 +1,10 @@
-const { UserRepository } = require('../repositories');
+const { UserRepository , RoleRepository } = require('../repositories');
 const AppError = require('../utils/errors/app.error');
 const { StatusCodes } = require('http-status-codes');
-const { Auth } = require('../utils/common');
+const { Auth , enums } = require('../utils/common');
 
 const userRepo = new UserRepository();
-const bcrypt = require('bcrypt');
+const roleRepo = new RoleRepository();
 
 // To create a new user object in the database
 
@@ -12,6 +12,8 @@ async function createUser(data) {
 
     try {
         const user = await userRepo.create(data);
+        const role = await roleRepo.getRoleByName(enums.USER_ROLES.CUSTOMER); // Assigning default role as CUSTOMER
+        user.addRole(role); // Adding the role to the user
         return user;
 
     } catch (error) {
