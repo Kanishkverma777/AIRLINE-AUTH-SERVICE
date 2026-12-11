@@ -62,8 +62,38 @@ async function signIn(req, res) {
     }  
 }
 
+/**
+ * POST : /users/roles
+ * req-body : { id : 1 , role : CUSTOMER }
+ */
+
+async function addRoleToUser(req, res) {
+
+    try{ 
+
+        const user = await UserService.addRoleToUser({
+            id : req.body.id,
+            role : req.body.role
+        });
+
+        successResponse.data = user;
+
+        return res
+                .status(StatusCodes.CREATED)
+                .json( successResponse );
+
+    } catch(error){ 
+
+        errorResponse.error = error;
+        return res
+                .status(error.statusCode)
+                .json( errorResponse );
+    }  
+}
+
 
 module.exports = {
     createUser,
-    signIn
+    signIn,
+    addRoleToUser
 }

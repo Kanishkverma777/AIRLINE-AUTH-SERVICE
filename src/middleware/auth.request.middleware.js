@@ -75,8 +75,28 @@ async function checkAuth(req, res, next) {
     }
 }
 
+// for the authorization of the user for admin role
+
+async function authorizeAdmin(req, res, next) {
+
+    const response = await UserService.isAdmin(req.user);
+    if(!response) {
+        return res
+                .status(StatusCodes.FORBIDDEN)
+                .json({
+                    success : false,
+                    message : 'You are not authorized to access this API',
+                    error : {},
+                    data : {}
+                });
+    }
+
+    next();
+}
+
 module.exports = {
     validateSignupRequest,
     validateSigninRequest,
+    authorizeAdmin,
     checkAuth
 }

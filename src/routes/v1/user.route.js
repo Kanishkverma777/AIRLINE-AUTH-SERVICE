@@ -21,4 +21,13 @@ router.post('/signup',AuthMiddleware.validateSignupRequest,UserController.create
 
 router.post('/signin',AuthMiddleware.validateSigninRequest,UserController.signIn);
 
+/**
+ * api : /api/v1/users/roles
+ * method : POST
+ * access : PUBLIC
+ * description : add role to a user
+ */
+
+router.post('/roles',AuthMiddleware.checkAuth,AuthMiddleware.authorizeAdmin,UserController.addRoleToUser);
+
 module.exports = router;
