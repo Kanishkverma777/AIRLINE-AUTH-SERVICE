@@ -35,5 +35,5 @@ app.use('/BookingServices' , createProxyMiddleware({
 app.use('/api', apiRoutes); 
 
 app.listen(serverConfig.PORT, () => {
-  console.log(`Server is running on port ${serverConfig.PORT}`); 
+  console.log(`API gateway Server is running on port ${serverConfig.PORT}`); 
 });
