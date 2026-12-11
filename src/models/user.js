@@ -16,6 +16,12 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
+
+      this.belongsToMany(models.Role, {
+        through: models.User_Role,
+        as: 'roles',
+      });
+
     }
   };
   User.init({

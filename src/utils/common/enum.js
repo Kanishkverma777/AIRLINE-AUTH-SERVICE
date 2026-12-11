@@ -1,9 +1,11 @@
-const SEAT_TYPES = {
-    ECONOMY: 'economy',
-    BUSINESS: 'business',
-    FIRST: 'first'
+const USER_ROLES = {
+    ADMIN: 'admin',
+    CUSTOMER: 'customer',
+    AIRPLANE_COMPANY: 'airplane_company',
 };
 
+
+
 module.exports = {
-    SEAT_TYPES
+    USER_ROLES,
 };

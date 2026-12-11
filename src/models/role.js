@@ -2,6 +2,11 @@
 const {
   Model
 } = require('sequelize');
+
+const { enums } = require('../utils/common');
+const { ADMIN, CUSTOMER, AIRPLANE_COMPANY } = enums.USER_ROLES;
+
+
 module.exports = (sequelize, DataTypes) => {
   class Role extends Model {
     /**
@@ -11,12 +16,20 @@ module.exports = (sequelize, DataTypes) => {
      */
     static associate(models) {
       // define association here
+
+      this.belongsToMany(models.User , {
+        through: models.User_Role,
+        as: 'users',
+      });
+      
     }
   };
   Role.init({
     name: {
-      type: DataTypes.STRING,
-      allowNull: false
+      type: DataTypes.ENUM,
+      values: [ADMIN, CUSTOMER, AIRPLANE_COMPANY],
+      allowNull: false,
+      defaultValue: CUSTOMER,  // default role is CUSTOMER
     }
   }, {
     sequelize,

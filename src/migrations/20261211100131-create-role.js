@@ -1,4 +1,8 @@
 'use strict';
+
+const { enums } = require('../utils/common');
+const { ADMIN, CUSTOMER, AIRPLANE_COMPANY } = enums.USER_ROLES;
+
 module.exports = {
   up: async (queryInterface, Sequelize) => {
     await queryInterface.createTable('Roles', {
@@ -9,7 +13,10 @@ module.exports = {
         type: Sequelize.INTEGER
       },
       name: {
-        type: Sequelize.STRING
+        type: Sequelize.ENUM,
+        values: [ADMIN, CUSTOMER, AIRPLANE_COMPANY],
+        allowNull: false,
+        defaultValue: CUSTOMER,  // default role is CUSTOMER
       },
       createdAt: {
         allowNull: false,
