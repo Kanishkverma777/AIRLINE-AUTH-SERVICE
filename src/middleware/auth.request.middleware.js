@@ -6,28 +6,34 @@ const UserService = require('../services/user.service');
 // for signup request validation
 function validateSignupRequest(req, res, next) {
     
-    if( !req.body.name ){
-        errorResponse.message = 'Something went wrong while creating the user';
-        errorResponse.error = new AppError(['name not found in the incoming request'], StatusCodes.BAD_REQUEST);
+    if( !req.body?.name ){
         return res
                 .status(StatusCodes.BAD_REQUEST)
-                .json(errorResponse);
+                .json({
+                    ...errorResponse,
+                    message: 'Something went wrong while creating the user',
+                    error: new AppError(['name not found in the incoming request'], StatusCodes.BAD_REQUEST),
+                });
     }
 
-    if( !req.body.email ){
-        errorResponse.message = 'Something went wrong while creating the user';
-        errorResponse.error = new AppError(['email not found in the incoming request'], StatusCodes.BAD_REQUEST);
+    if( !req.body?.email ){
         return res
                 .status(StatusCodes.BAD_REQUEST)
-                .json(errorResponse);
+                .json({
+                    ...errorResponse,
+                    message: 'Something went wrong while creating the user',
+                    error: new AppError(['email not found in the incoming request'], StatusCodes.BAD_REQUEST),
+                });
     }
 
-    if( !req.body.password ){
-        errorResponse.message = 'Something went wrong while creating the user';
-        errorResponse.error = new AppError(['password not found in the incoming request'], StatusCodes.BAD_REQUEST);
+    if( !req.body?.password ){
         return res
                 .status(StatusCodes.BAD_REQUEST)
-                .json(errorResponse);
+                .json({
+                    ...errorResponse,
+                    message: 'Something went wrong while creating the user',
+                    error: new AppError(['password not found in the incoming request'], StatusCodes.BAD_REQUEST),
+                });
     }
     
     next();
@@ -36,20 +42,24 @@ function validateSignupRequest(req, res, next) {
 // for signin request validation
 function validateSigninRequest(req, res, next) {
     
-    if( !req.body.email ){
-        errorResponse.message = 'Something went wrong while creating the user';
-        errorResponse.error = new AppError(['email not found in the incoming request'], StatusCodes.BAD_REQUEST);
+    if( !req.body?.email ){
         return res
                 .status(StatusCodes.BAD_REQUEST)
-                .json(errorResponse);
+                .json({
+                    ...errorResponse,
+                    message: 'Something went wrong while signing in the user',
+                    error: new AppError(['email not found in the incoming request'], StatusCodes.BAD_REQUEST),
+                });
     }
 
-    if( !req.body.password ){
-        errorResponse.message = 'Something went wrong while creating the user';
-        errorResponse.error = new AppError(['password not found in the incoming request'], StatusCodes.BAD_REQUEST);
+    if( !req.body?.password ){
         return res
                 .status(StatusCodes.BAD_REQUEST)
-                .json(errorResponse);
+                .json({
+                    ...errorResponse,
+                    message: 'Something went wrong while signing in the user',
+                    error: new AppError(['password not found in the incoming request'], StatusCodes.BAD_REQUEST),
+                });
     }
     
     next();
@@ -69,8 +79,12 @@ async function checkAuth(req, res, next) {
     }catch(error) {
 
         return res
-                .status(error.statusCode)
-                .json(error);
+                .status(error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({
+                    ...errorResponse,
+                    message: error.message || errorResponse.message,
+                    error,
+                });
 
     }
 }
@@ -79,19 +93,29 @@ async function checkAuth(req, res, next) {
 
 async function authorizeAdmin(req, res, next) {
 
-    const response = await UserService.isAdmin(req.user);
-    if(!response) {
+    try {
+        const response = await UserService.isAdmin(req.user);
+        if(!response) {
+            return res
+                    .status(StatusCodes.FORBIDDEN)
+                    .json({
+                        success : false,
+                        message : 'You are not authorized to access this API',
+                        error : {},
+                        data : {}
+                    });
+        }
+
+        next();
+    } catch(error) {
         return res
-                .status(StatusCodes.FORBIDDEN)
+                .status(error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR)
                 .json({
-                    success : false,
-                    message : 'You are not authorized to access this API',
-                    error : {},
-                    data : {}
+                    ...errorResponse,
+                    message: error.message || errorResponse.message,
+                    error,
                 });
     }
-
-    next();
 }
 
 module.exports = {

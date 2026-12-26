@@ -33,6 +33,11 @@ module.exports = {
         type: Sequelize.DATE
       }
     });
+
+    await queryInterface.addIndex('User_Roles', ['userId', 'roleId'], {
+      unique: true,
+      name: 'unique_user_role'
+    });
   },
   down: async (queryInterface, Sequelize) => {
     await queryInterface.dropTable('User_Roles');

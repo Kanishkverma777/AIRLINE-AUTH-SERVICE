@@ -3,12 +3,10 @@ const  { rateLimit } = require('express-rate-limit');
 const { createProxyMiddleware } = require('http-proxy-middleware');
 
 const { serverConfig } = require('./config');  // agr index.js me se export krte h to /index likhne ki need nhi hoti h 
+const { AuthMiddleware } = require('./middleware');
 const apiRoutes = require('./routes');
 
 const app = express();
-
-app.use(express.json());  // middleware to parse JSON request bodies
-app.use(express.urlencoded({ extended: true }));  // middleware to parse URL-encoded request bodies
 
 const limiter = rateLimit({
   windowMs: 2 * 60 * 1000, // 2 minutes
@@ -17,19 +15,22 @@ const limiter = rateLimit({
 
 app.use(limiter); // Apply the rate limiting middleware to all requests
 
-//PROXY MIDDLEWARES
+// PROXY MIDDLEWARES (must be registered BEFORE body parsers so POST/PATCH streams aren't consumed)
 
 // for /AirlineServices
-app.use('/AirlineServices' , createProxyMiddleware({
+app.use('/AirlineServices', createProxyMiddleware({
   target: serverConfig.AIRLINE_SERVICE_URL, // target server
   changeOrigin: true, // needed for virtual hosted sites
 }));
 
-// for /BookingServices
-app.use('/BookingServices' , createProxyMiddleware({
+// for /BookingServices (require valid JWT before proxying)
+app.use('/BookingServices', AuthMiddleware.checkAuth, createProxyMiddleware({
   target: serverConfig.BOOKING_SERVICE_URL, // target server
   changeOrigin: true, // needed for virtual hosted sites
-})); 
+}));
+
+app.use(express.json());  // middleware to parse JSON request bodies
+app.use(express.urlencoded({ extended: true }));  // middleware to parse URL-encoded request bodies
 
 //routes          
 app.use('/api', apiRoutes); 

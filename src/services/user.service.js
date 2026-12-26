@@ -13,11 +13,18 @@ async function createUser(data) {
     try {
         const user = await userRepo.create(data);
         const role = await roleRepo.getRoleByName(enums.USER_ROLES.CUSTOMER); // Assigning default role as CUSTOMER
-        user.addRole(role); // Adding the role to the user
-        return user;
+        if (!role) {
+            throw new AppError('Default customer role not found. Please run the role seeder.', StatusCodes.INTERNAL_SERVER_ERROR);
+        }
+        await user.addRole(role); // Adding the role to the user
+        const { password, ...safeUser } = user.toJSON();
+        return safeUser;
 
     } catch (error) {
 
+        if (error instanceof AppError) {
+            throw error;
+        }
         if (error.name == 'SequelizeValidationError' || error.name == 'SequelizeUniqueConstraintError') {
 
             let explanation = [];
@@ -107,8 +114,14 @@ async function addRoleToUser(data) {
             throw new AppError('No role found to the given name', StatusCodes.NOT_FOUND);
         }
 
-        user.addRole(role);
-        return user;
+        const alreadyHasRole = await user.hasRole(role);
+        if (alreadyHasRole) {
+            throw new AppError('User already has this role', StatusCodes.CONFLICT);
+        }
+
+        await user.addRole(role);
+        const { password, ...safeUser } = user.toJSON();
+        return safeUser;
     }catch(error){
 
         if (error instanceof AppError) {

@@ -18,18 +18,15 @@ async function createUser(req, res) {
             password : req.body.password
         });
 
-        successResponse.data = user;
-
         return res
                 .status(StatusCodes.CREATED)
-                .json( successResponse );
+                .json({ ...successResponse, data: user });
 
     } catch(error){ 
 
-        errorResponse.error = error;
         return res
-                .status(error.statusCode)
-                .json( errorResponse );
+                .status(error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({ ...errorResponse, error });
     }  
 }
 
@@ -47,18 +44,15 @@ async function signIn(req, res) {
             password : req.body.password
         });
 
-        successResponse.data = user;
-
         return res
                 .status(StatusCodes.CREATED)
-                .json( successResponse );
+                .json({ ...successResponse, data: user });
 
     } catch(error){ 
 
-        errorResponse.error = error;
         return res
-                .status(error.statusCode)
-                .json( errorResponse );
+                .status(error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({ ...errorResponse, error });
     }  
 }
 
@@ -76,18 +70,15 @@ async function addRoleToUser(req, res) {
             role : req.body.role
         });
 
-        successResponse.data = user;
-
         return res
                 .status(StatusCodes.CREATED)
-                .json( successResponse );
+                .json({ ...successResponse, data: user });
 
     } catch(error){ 
 
-        errorResponse.error = error;
         return res
-                .status(error.statusCode)
-                .json( errorResponse );
+                .status(error.statusCode || StatusCodes.INTERNAL_SERVER_ERROR)
+                .json({ ...errorResponse, error });
     }  
 }
 
